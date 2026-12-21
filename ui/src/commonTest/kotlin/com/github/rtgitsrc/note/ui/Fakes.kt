@@ -46,6 +46,7 @@ class FakeNoteRepository : NoteRepository {
 
     var deleteResult: DeleteResult = DeleteResult.Deleted
     var openResult: OpenResult = OpenResult.Missing
+    var openGate: CompletableDeferred<Unit>? = null
     var saveResult: SaveResult = SaveResult.Failed("not configured")
     var existingNames: List<String> = emptyList()
     var existingNamesGate: CompletableDeferred<Unit>? = null
@@ -53,6 +54,7 @@ class FakeNoteRepository : NoteRepository {
 
     override suspend fun open(id: NoteId): OpenResult {
         opens += id
+        openGate?.await()
         return openResult
     }
 

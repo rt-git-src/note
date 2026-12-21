@@ -212,6 +212,7 @@ class EditorViewModel(
                 if (entry.revision in knownRevisions) return@collect
                 val dirty = title != baselineName || body.text != baselineText.text
                 if (!dirty) {
+                    knownRevisions += entry.revision
                     reload()
                 } else {
                     knownRevisions += entry.revision
@@ -303,14 +304,22 @@ class EditorViewModel(
 
     fun reload() {
         val id = currentId ?: return
+        // Remember what the user is looking at now: text typed while the read below
+        // is in flight must not be silently replaced by the loaded text.
+        val titleAtStart = title
+        val bodyAtStart = body.text
         viewModelScope.launch {
             when (val result = repository.open(id)) {
                 is OpenResult.Opened -> {
-                    applyLoaded(result.entry, result.text)
-                    baselineRevision = result.entry.revision
                     knownRevisions += result.entry.revision
                     externallyDeleted = false
-                    updateFlags { it.copy(banner = null) }
+                    if (title != titleAtStart || body.text != bodyAtStart) {
+                        updateFlags { it.copy(banner = EditorBanner.CHANGED_ON_DISK) }
+                    } else {
+                        applyLoaded(result.entry, result.text)
+                        baselineRevision = result.entry.revision
+                        updateFlags { it.copy(banner = null) }
+                    }
                 }
                 OpenResult.Missing, OpenResult.NotText, is OpenResult.Failed -> {
                     externallyDeleted = true

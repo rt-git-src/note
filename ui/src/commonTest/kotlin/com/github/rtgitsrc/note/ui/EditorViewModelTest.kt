@@ -370,6 +370,66 @@ class EditorViewModelTest {
     }
 
     @Test
+    fun silentReloadDoesNotOverlapAndPreservesTyping() = runTest {
+        val repo = FakeNoteRepository().apply { openResult = opened(text = "old") }
+        val vm = newVm(noteId = "id1", repo = repo)
+        idle()
+        val opensBefore = repo.opens.size
+        val gate = CompletableDeferred<Unit>()
+        repo.openGate = gate
+        repo.openResult = OpenResult.Opened(entry("a.txt", 7, 4), NoteText("disk"))
+
+        repo.snapshotFlow.value = NoteSnapshot(
+            status = FolderStatus.READY,
+            notes = listOf(note("a.txt", "disk", modified = 7, size = 4, id = "id1")),
+        )
+        runCurrent()
+        assertEquals(opensBefore + 1, repo.opens.size)
+
+        // A second snapshot for the same revision must not start another read while the first is in flight.
+        repo.snapshotFlow.value = NoteSnapshot(
+            status = FolderStatus.READY,
+            notes = listOf(
+                note("a.txt", "disk", modified = 7, size = 4, id = "id1"),
+                note("b.txt", "b", modified = 1, size = 1, id = "id2"),
+            ),
+        )
+        runCurrent()
+        assertEquals(opensBefore + 1, repo.opens.size)
+
+        vm.onBodyChange(TextFieldValue("typing"))
+        idle()
+        gate.complete(Unit)
+        idle()
+
+        assertEquals("typing", vm.body.text)
+        assertTrue(vm.state.value.dirty)
+        assertEquals(EditorBanner.CHANGED_ON_DISK, vm.state.value.banner)
+    }
+
+    @Test
+    fun silentReloadAppliesWhenNothingWasTypedDuringRead() = runTest {
+        val repo = FakeNoteRepository().apply { openResult = opened(text = "old") }
+        val vm = newVm(noteId = "id1", repo = repo)
+        idle()
+        val gate = CompletableDeferred<Unit>()
+        repo.openGate = gate
+        repo.openResult = OpenResult.Opened(entry("a.txt", 7, 3), NoteText("new"))
+
+        repo.snapshotFlow.value = NoteSnapshot(
+            status = FolderStatus.READY,
+            notes = listOf(note("a.txt", "new", modified = 7, size = 3, id = "id1")),
+        )
+        runCurrent()
+        gate.complete(Unit)
+        idle()
+
+        assertEquals("new", vm.body.text)
+        assertNull(vm.state.value.banner)
+        assertFalse(vm.state.value.dirty)
+    }
+
+    @Test
     fun ownRevisionsIgnored() = runTest {
         val repo = FakeNoteRepository().apply { openResult = opened() }
         val vm = newVm(noteId = "id1", repo = repo)
