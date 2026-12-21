@@ -209,6 +209,17 @@ fun ListScreen(
         )
     }
 
+    if (showSheet) {
+        SortFilterSheet(
+            sort = state.sort,
+            dateFilter = state.dateFilter,
+            onSortField = onSortFieldChange,
+            onSortDirection = onSortDirectionChange,
+            onDateFilter = onDateFilterChange,
+            onReset = onResetFilters,
+            onDismiss = { showSheet = false },
+        )
+    }
 }
 
 @Composable
