@@ -379,4 +379,69 @@ class EditorViewModelTest {
         assertTrue(repo4.deleted.isEmpty())
         assertFalse(vm4.state.value.finished)
     }
+
+    // ---- M11 find tests ----
+
+    private fun TestScope.findVm(): Pair<EditorViewModel, FakeNoteRepository> {
+        val repo = FakeNoteRepository().apply { openResult = opened(text = "aXa a") }
+        val vm = newVm(noteId = "id1", repo = repo)
+        idle()
+        return vm to repo
+    }
+
+    @Test
+    fun findMatchesNavigationAndWrap() = runTest {
+        val (vm, _) = findVm()
+        vm.openFind()
+        assertTrue(vm.findOpen)
+        vm.onFindQueryChange("a")
+        assertEquals(listOf(0..0, 2..2, 4..4), vm.findMatches)
+        assertEquals(0, vm.currentFindIndex)
+
+        vm.findNext()
+        assertEquals(1, vm.currentFindIndex)
+        vm.findNext()
+        assertEquals(2, vm.currentFindIndex)
+        vm.findNext()
+        assertEquals(0, vm.currentFindIndex)
+        vm.findPrevious()
+        assertEquals(2, vm.currentFindIndex)
+    }
+
+    @Test
+    fun findCaseInsensitiveAndNoMatches() = runTest {
+        val (vm, _) = findVm()
+        vm.openFind()
+        vm.onFindQueryChange("A")
+        assertEquals(listOf(0..0, 2..2, 4..4), vm.findMatches)
+        vm.onFindQueryChange("zz")
+        assertTrue(vm.findMatches.isEmpty())
+        assertEquals(-1, vm.currentFindIndex)
+        vm.findNext()
+        assertEquals(-1, vm.currentFindIndex)
+    }
+
+    @Test
+    fun findStartsAtOrAfterCursor() = runTest {
+        val (vm, _) = findVm()
+        vm.openFind()
+        vm.onBodyChange(TextFieldValue("aXa a", TextRange(3)))
+        idle()
+        vm.onFindQueryChange("a")
+        assertEquals(2, vm.currentFindIndex)
+    }
+
+    @Test
+    fun findUpdatesWhenBodyEditedAndCloseClears() = runTest {
+        val (vm, _) = findVm()
+        vm.openFind()
+        vm.onFindQueryChange("a")
+        vm.onBodyChange(TextFieldValue("aXa a a"))
+        idle()
+        assertEquals(4, vm.findMatches.size)
+        vm.closeFind()
+        assertFalse(vm.findOpen)
+        assertEquals("", vm.findQuery)
+        assertTrue(vm.findMatches.isEmpty())
+    }
 }
