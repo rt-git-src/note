@@ -200,6 +200,40 @@ class EditorViewModelTest {
     }
 
     @Test
+    fun reloadToSameTextDoesNotLeaveStaleDirtyState() = runTest {
+        val repo = FakeNoteRepository().apply { openResult = opened(text = "old") }
+        val vm = newVm(noteId = "id1", repo = repo)
+        idle()
+
+        vm.onBodyChange(TextFieldValue("X"))
+        idle()
+        repo.snapshotFlow.value = NoteSnapshot(
+            status = FolderStatus.READY,
+            notes = listOf(note("a.txt", "X", modified = 7, size = 1, id = "id1")),
+        )
+        runCurrent()
+        assertEquals(EditorBanner.CHANGED_ON_DISK, vm.state.value.banner)
+
+        repo.openResult = OpenResult.Opened(entry("a.txt", 7, 1), NoteText("X"))
+        vm.reload()
+        idle()
+        assertNull(vm.state.value.banner)
+        assertFalse(vm.state.value.dirty)
+
+        // The reload assigned the same text the field already held; a later external
+        // change must still be treated as a clean note and reload silently.
+        repo.openResult = OpenResult.Opened(entry("a.txt", 8, 1), NoteText("Y"))
+        repo.snapshotFlow.value = NoteSnapshot(
+            status = FolderStatus.READY,
+            notes = listOf(note("a.txt", "Y", modified = 8, size = 1, id = "id1")),
+        )
+        runCurrent()
+        assertEquals("Y", vm.body.text)
+        assertNull(vm.state.value.banner)
+        assertFalse(vm.state.value.dirty)
+    }
+
+    @Test
     fun saveOutcomes() = runTest {
         val repo = FakeNoteRepository().apply { openResult = opened() }
         val vm = newVm(noteId = "id1", repo = repo)

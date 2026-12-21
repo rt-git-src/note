@@ -27,8 +27,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -98,7 +96,6 @@ class EditorViewModel(
     private var otherNames: List<String> = emptyList()
 
     private val flags = MutableStateFlow(Flags())
-    private var hasUnsavedEdits = false
 
     val findMatches: List<IntRange> by derivedStateOf {
         if (!findOpen) emptyList() else TextSearch.findAll(body.text, findQuery)
@@ -107,10 +104,6 @@ class EditorViewModel(
     val currentFindIndex: Int by derivedStateOf {
         if (findMatches.isEmpty()) -1 else findIndex.coerceIn(0, findMatches.lastIndex)
     }
-
-    private val dirtyState = derivedStateOf { title != baselineName || body.text != baselineText.text }
-
-    private val titleErrorState = derivedStateOf { computeTitleError(title) }
 
     val state: StateFlow<EditorUiState> = combine(
         snapshotFlow { title to body.text },
@@ -217,7 +210,7 @@ class EditorViewModel(
                     return@collect
                 }
                 if (entry.revision in knownRevisions) return@collect
-                val dirty = dirtyState.value
+                val dirty = title != baselineName || body.text != baselineText.text
                 if (!dirty) {
                     reload()
                 } else {
