@@ -24,8 +24,12 @@ import com.github.rtgitsrc.glass.surface.GlassBackdrop
 import com.github.rtgitsrc.glass.theme.LocalGlassColors
 import com.github.rtgitsrc.note.domain.settings.SettingsStore
 import com.github.rtgitsrc.note.domain.settings.ThemeColour
+import com.github.rtgitsrc.note.ui.list.ListScreen
+import com.github.rtgitsrc.note.ui.list.ListViewModel
+import com.github.rtgitsrc.note.ui.navigation.EditorRoute
 import com.github.rtgitsrc.note.ui.navigation.FolderSetupRoute
 import com.github.rtgitsrc.note.ui.navigation.ListRoute
+import com.github.rtgitsrc.note.ui.navigation.SettingsRoute
 import com.github.rtgitsrc.note.ui.platform.rememberFolderPicker
 import com.github.rtgitsrc.note.ui.root.RootState
 import com.github.rtgitsrc.note.ui.root.RootViewModel
@@ -89,8 +93,30 @@ private fun NoteNavHost(initial: RootState, current: RootState) {
             )
         }
         composable<ListRoute> {
+            val vm = koinViewModel<ListViewModel>()
+            val state by vm.state.collectAsStateWithLifecycle()
+            ListScreen(
+                state = state,
+                onCreate = { navController.navigate(EditorRoute()) },
+                onOpen = { id -> navController.navigate(EditorRoute(id.value)) },
+                onSettings = { navController.navigate(SettingsRoute) },
+                onSearchChange = vm::onSearchChange,
+                onSortFieldChange = vm::onSortFieldChange,
+                onSortDirectionChange = vm::onSortDirectionChange,
+                onDateFilterChange = vm::onDateFilterChange,
+                onResetFilters = vm::onResetFilters,
+                onDelete = vm::delete,
+                onDismissError = vm::dismissError,
+            )
+        }
+        composable<EditorRoute> {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("Notes", color = LocalGlassColors.current.text)
+                Text("Editor", color = LocalGlassColors.current.text)
+            }
+        }
+        composable<SettingsRoute> {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text("Settings", color = LocalGlassColors.current.text)
             }
         }
     }
