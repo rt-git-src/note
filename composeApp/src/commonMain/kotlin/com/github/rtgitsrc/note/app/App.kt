@@ -20,10 +20,13 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.github.rtgitsrc.glass.surface.GlassBackdrop
 import com.github.rtgitsrc.glass.theme.LocalGlassColors
 import com.github.rtgitsrc.note.domain.settings.SettingsStore
 import com.github.rtgitsrc.note.domain.settings.ThemeColour
+import com.github.rtgitsrc.note.ui.editor.EditorScreen
+import com.github.rtgitsrc.note.ui.editor.EditorViewModel
 import com.github.rtgitsrc.note.ui.list.ListScreen
 import com.github.rtgitsrc.note.ui.list.ListViewModel
 import com.github.rtgitsrc.note.ui.navigation.EditorRoute
@@ -38,6 +41,7 @@ import com.github.rtgitsrc.note.ui.setup.FolderSetupViewModel
 import com.github.rtgitsrc.note.ui.theme.NoteTheme
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 @Composable
 fun NoteApp() {
@@ -109,10 +113,36 @@ private fun NoteNavHost(initial: RootState, current: RootState) {
                 onDismissError = vm::dismissError,
             )
         }
-        composable<EditorRoute> {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("Editor", color = LocalGlassColors.current.text)
-            }
+        composable<EditorRoute> { entry ->
+            val route = entry.toRoute<EditorRoute>()
+            val vm = koinViewModel<EditorViewModel>(key = "editor-${route.id}") { parametersOf(route.id) }
+            val state by vm.state.collectAsStateWithLifecycle()
+            LaunchedEffect(state.finished) { if (state.finished) navController.popBackStack() }
+            EditorScreen(
+                state = state,
+                title = vm.title,
+                body = vm.body,
+                onTitleChange = vm::onTitleChange,
+                onBodyChange = vm::onBodyChange,
+                onBack = { navController.popBackStack() },
+                onSave = vm::save,
+                onDelete = vm::delete,
+                onOverwrite = vm::overwrite,
+                onReload = vm::reload,
+                onKeepMine = vm::keepMine,
+                onDismissSaveFailed = vm::dismissSaveFailed,
+                onDismissDeleteFailed = vm::dismissDeleteFailed,
+                findOpen = vm.findOpen,
+                findQuery = vm.findQuery,
+                findMatchCount = vm.findMatches.size,
+                currentFindIndex = vm.currentFindIndex,
+                onOpenFind = vm::openFind,
+                onCloseFind = vm::closeFind,
+                onFindQueryChange = vm::onFindQueryChange,
+                onFindNext = vm::findNext,
+                onFindPrevious = vm::findPrevious,
+                findMatches = vm.findMatches,
+            )
         }
         composable<SettingsRoute> {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
