@@ -73,6 +73,8 @@ class EditorViewModel(
         val saveFailed: Boolean = false,
         val deleteFailed: Boolean = false,
         val finished: Boolean = false,
+        /** Bumped when non-snapshot inputs to the derived state change. */
+        val refresh: Int = 0,
     )
 
     var title: String by mutableStateOf("")
@@ -228,7 +230,8 @@ class EditorViewModel(
 
     /** Keeps the derived state (title error) in sync when the flags change from outside a title/body edit. */
     private fun refreshDerived() {
-        flags.value = flags.value.copy()
+        val current = flags.value
+        flags.value = current.copy(refresh = current.refresh + 1)
     }
 
     private fun updateFlags(transform: (Flags) -> Flags) {

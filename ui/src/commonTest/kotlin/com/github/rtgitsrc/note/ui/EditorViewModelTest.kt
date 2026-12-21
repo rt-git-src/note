@@ -17,6 +17,7 @@ import com.github.rtgitsrc.note.ui.editor.EditorBanner
 import com.github.rtgitsrc.note.ui.editor.EditorPhase
 import com.github.rtgitsrc.note.ui.editor.EditorViewModel
 import com.github.rtgitsrc.note.ui.editor.TitleError
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -150,6 +151,52 @@ class EditorViewModelTest {
         vm.onTitleChange("A.TXT")
         idle()
         assertNull(vm.state.value.titleError)
+    }
+
+    @Test
+    fun titleErrorRefreshesWhenAnotherNoteAppearsInSnapshot() = runTest {
+        val repo = FakeNoteRepository().apply {
+            openResult = opened(name = "a.txt")
+            existingNames = listOf("a.txt")
+        }
+        val vm = newVm(noteId = "id1", repo = repo)
+        idle()
+
+        vm.onTitleChange("Other")
+        idle()
+        assertNull(vm.state.value.titleError)
+
+        repo.snapshotFlow.value = NoteSnapshot(
+            status = FolderStatus.READY,
+            notes = listOf(
+                note("a.txt", "abc", modified = 5, size = 3, id = "id1"),
+                note("Other", "x", modified = 1, size = 1, id = "id2"),
+            ),
+        )
+        runCurrent()
+        assertEquals(TitleError.TAKEN, vm.state.value.titleError)
+        assertFalse(vm.state.value.canSave)
+    }
+
+    @Test
+    fun titleErrorRefreshesWhenInitialNamesArriveLate() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        val repo = FakeNoteRepository().apply {
+            openResult = opened(name = "a.txt")
+            existingNames = listOf("a.txt", "Other")
+            existingNamesGate = gate
+        }
+        val vm = newVm(noteId = "id1", repo = repo)
+        idle()
+
+        vm.onTitleChange("Other")
+        idle()
+        assertNull(vm.state.value.titleError)
+
+        gate.complete(Unit)
+        idle()
+        assertEquals(TitleError.TAKEN, vm.state.value.titleError)
+        assertFalse(vm.state.value.canSave)
     }
 
     @Test

@@ -18,6 +18,7 @@ import com.github.rtgitsrc.note.domain.repository.SaveResult
 import com.github.rtgitsrc.note.domain.settings.ListPreferences
 import com.github.rtgitsrc.note.domain.settings.SettingsStore
 import com.github.rtgitsrc.note.domain.settings.ThemeColour
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -47,6 +48,7 @@ class FakeNoteRepository : NoteRepository {
     var openResult: OpenResult = OpenResult.Missing
     var saveResult: SaveResult = SaveResult.Failed("not configured")
     var existingNames: List<String> = emptyList()
+    var existingNamesGate: CompletableDeferred<Unit>? = null
     var refreshBus: RefreshBus? = null
 
     override suspend fun open(id: NoteId): OpenResult {
@@ -70,7 +72,10 @@ class FakeNoteRepository : NoteRepository {
         return deleteResult
     }
 
-    override suspend fun existingNames(): List<String> = existingNames
+    override suspend fun existingNames(): List<String> {
+        existingNamesGate?.await()
+        return existingNames
+    }
 }
 
 class FakeSettingsStore(initialFolder: String? = "tree://fake") : SettingsStore {
