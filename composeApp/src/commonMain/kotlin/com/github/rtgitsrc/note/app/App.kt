@@ -36,6 +36,8 @@ import com.github.rtgitsrc.note.ui.navigation.SettingsRoute
 import com.github.rtgitsrc.note.ui.platform.rememberFolderPicker
 import com.github.rtgitsrc.note.ui.root.RootState
 import com.github.rtgitsrc.note.ui.root.RootViewModel
+import com.github.rtgitsrc.note.ui.settings.SettingsScreen
+import com.github.rtgitsrc.note.ui.settings.SettingsViewModel
 import com.github.rtgitsrc.note.ui.setup.FolderSetupScreen
 import com.github.rtgitsrc.note.ui.setup.FolderSetupViewModel
 import com.github.rtgitsrc.note.ui.theme.NoteTheme
@@ -145,9 +147,15 @@ private fun NoteNavHost(initial: RootState, current: RootState) {
             )
         }
         composable<SettingsRoute> {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("Settings", color = LocalGlassColors.current.text)
-            }
+            val vm = koinViewModel<SettingsViewModel>()
+            val state by vm.state.collectAsStateWithLifecycle()
+            val pick = rememberFolderPicker(vm::onFolderPicked)
+            SettingsScreen(
+                state = state,
+                onBack = { navController.popBackStack() },
+                onThemeSelected = vm::onThemeSelected,
+                onChangeFolder = pick,
+            )
         }
     }
 }
