@@ -104,6 +104,7 @@ class SafNoteFolder(
                     if (listing.entries.any { it.name.equals(name, ignoreCase = true) }) {
                         return@withContext CreateResult.NameTaken
                     }
+
                 else -> return@withContext CreateResult.Failed("Could not read the folder")
             }
             val uri = DocumentsContract.createDocument(resolver, rootUri, "application/octet-stream", name)
@@ -181,8 +182,13 @@ class SafNoteFolder(
 
     override fun changes(): Flow<Unit> = callbackFlow {
         val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
-            override fun onChange(selfChange: Boolean) { trySend(Unit) }
-            override fun onChange(selfChange: Boolean, uri: Uri?) { trySend(Unit) }
+            override fun onChange(selfChange: Boolean) {
+                trySend(Unit)
+            }
+
+            override fun onChange(selfChange: Boolean, uri: Uri?) {
+                trySend(Unit)
+            }
         }
         resolver.registerContentObserver(childrenUri, true, observer)
         awaitClose { resolver.unregisterContentObserver(observer) }

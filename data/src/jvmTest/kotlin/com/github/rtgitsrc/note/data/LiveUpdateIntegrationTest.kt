@@ -1,7 +1,6 @@
 package com.github.rtgitsrc.note.data
 
 import com.github.rtgitsrc.note.domain.events.RefreshBus
-import com.github.rtgitsrc.note.domain.folder.CreateResult
 import com.github.rtgitsrc.note.domain.folder.FolderListing
 import com.github.rtgitsrc.note.domain.folder.NoteFolder
 import com.github.rtgitsrc.note.domain.folder.NoteFolderFactory
@@ -23,7 +22,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
-import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import java.io.File
@@ -45,10 +43,21 @@ class LiveUpdateIntegrationTest {
         override val themeColour: Flow<ThemeColour> = theme
         override val notesFolder: Flow<String?> = folder
         override val listPreferences: Flow<ListPreferences> = list
-        override suspend fun setThemeColour(colour: ThemeColour) { theme.value = colour }
-        override suspend fun setNotesFolder(handle: String?) { folder.value = handle }
-        override suspend fun setSortOrder(order: SortOrder) { list.value = list.value.copy(sort = order) }
-        override suspend fun setDateFilter(filter: DateFilter) { list.value = list.value.copy(dateFilter = filter) }
+        override suspend fun setThemeColour(colour: ThemeColour) {
+            theme.value = colour
+        }
+
+        override suspend fun setNotesFolder(handle: String?) {
+            folder.value = handle
+        }
+
+        override suspend fun setSortOrder(order: SortOrder) {
+            list.value = list.value.copy(sort = order)
+        }
+
+        override suspend fun setDateFilter(filter: DateFilter) {
+            list.value = list.value.copy(dateFilter = filter)
+        }
     }
 
     private fun tempDir(): File = Files.createTempDirectory("note-live").toFile()

@@ -38,7 +38,9 @@ class PreferencesSettingsStore(private val store: DataStore<Preferences>) : Sett
         )
     }
 
-    override suspend fun setThemeColour(colour: ThemeColour) { store.edit { it[Keys.theme] = colour.storageId } }
+    override suspend fun setThemeColour(colour: ThemeColour) {
+        store.edit { it[Keys.theme] = colour.storageId }
+    }
 
     override suspend fun setNotesFolder(handle: String?) {
         store.edit { if (handle == null) it.remove(Keys.folder) else it[Keys.folder] = handle }
@@ -51,7 +53,9 @@ class PreferencesSettingsStore(private val store: DataStore<Preferences>) : Sett
         }
     }
 
-    override suspend fun setDateFilter(filter: DateFilter) { store.edit { it[Keys.dateFilter] = filter.name } }
+    override suspend fun setDateFilter(filter: DateFilter) {
+        store.edit { it[Keys.dateFilter] = filter.name }
+    }
 }
 
 private inline fun <reified E : Enum<E>> enumOrDefault(stored: String?, default: E): E =

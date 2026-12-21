@@ -76,9 +76,9 @@ import com.github.rtgitsrc.note.ui.resources.name_error_forbidden
 import com.github.rtgitsrc.note.ui.resources.name_error_reserved
 import com.github.rtgitsrc.note.ui.resources.name_error_taken
 import com.github.rtgitsrc.note.ui.resources.name_error_too_long
+import com.github.rtgitsrc.note.ui.resources.not_text
 import com.github.rtgitsrc.note.ui.resources.note_label
 import com.github.rtgitsrc.note.ui.resources.note_not_found
-import com.github.rtgitsrc.note.ui.resources.not_text
 import com.github.rtgitsrc.note.ui.resources.open_failed
 import com.github.rtgitsrc.note.ui.resources.save
 import com.github.rtgitsrc.note.ui.resources.save_failed
@@ -136,6 +136,7 @@ fun EditorScreen(
                 }
             }
         }
+
         EditorPhase.READY -> {
             val requestClose: () -> Unit = {
                 if (state.dirty) showDiscard = true else onBack()
@@ -387,6 +388,7 @@ private fun Banner(
                         GlassPillButton(text = stringResource(Res.string.banner_keep_mine), onClick = onKeepMine)
                     }
                 }
+
                 EditorBanner.DELETED_ON_DISK -> WarnText(stringResource(Res.string.banner_deleted))
                 EditorBanner.STALE_SAVE -> {
                     WarnText(stringResource(Res.string.banner_stale_save))

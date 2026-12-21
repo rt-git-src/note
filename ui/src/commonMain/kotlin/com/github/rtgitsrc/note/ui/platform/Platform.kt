@@ -6,4 +6,6 @@ import androidx.compose.runtime.Composable
 @Composable
 expect fun rememberFolderPicker(onResult: (String?) -> Unit): () -> Unit
 
-interface AppInfo { val version: String }
+interface AppInfo {
+    val version: String
+}

@@ -35,9 +35,15 @@ object NoteSearch {
         val lineEnd = body.indexOf('\n', matchStart).let { if (it < 0) body.length else it }
         val start = maxOf(lineStart, matchStart - BEFORE)
         val end = minOf(lineEnd, matchStart + query.length + AFTER)
-        val text = (if (start > lineStart) "…" else "") +
-            body.substring(start, end).trim() +
-            (if (end < lineEnd) "…" else "")
+        val text = if (start > lineStart) {
+            "…"
+        } else {
+            ""
+        } + body.substring(start, end).trim() + if (end < lineEnd) {
+            "…"
+        } else {
+            ""
+        }
         return Snippet(text, TextSearch.findAll(text, query))
     }
 }

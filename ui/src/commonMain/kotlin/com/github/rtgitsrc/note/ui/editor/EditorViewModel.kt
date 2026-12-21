@@ -6,7 +6,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
-import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -35,8 +34,10 @@ enum class EditorPhase { LOADING, READY, NOT_FOUND, NOT_TEXT, FAILED }
 enum class EditorBanner {
     /** External change while there are unsaved edits: Reload / Keep mine. */
     CHANGED_ON_DISK,
+
     /** File deleted or renamed externally: no actions; Save re-creates the file. */
     DELETED_ON_DISK,
+
     /** Save was rejected because the file changed: Reload / Overwrite. */
     STALE_SAVE,
 }
@@ -116,7 +117,7 @@ class EditorViewModel(
             isNew = f.isNew,
             dirty = dirty,
             canSave = f.phase == EditorPhase.READY && !f.saving && titleError == null &&
-                (f.isNew || dirty || externallyDeleted),
+                    (f.isNew || dirty || externallyDeleted),
             titleError = titleError,
             banner = f.banner,
             saving = f.saving,
@@ -159,6 +160,7 @@ class EditorViewModel(
                         }
                         observeExternalChanges(id)
                     }
+
                     OpenResult.Missing -> flags.value = Flags(phase = EditorPhase.NOT_FOUND)
                     OpenResult.NotText -> flags.value = Flags(phase = EditorPhase.NOT_TEXT)
                     is OpenResult.Failed -> flags.value = Flags(phase = EditorPhase.FAILED)
@@ -188,6 +190,7 @@ class EditorViewModel(
                 NameError.FORBIDDEN_CHARACTER -> TitleError.FORBIDDEN_CHARACTER
                 NameError.RESERVED -> TitleError.RESERVED
             }
+
             is NameCheck.Ok -> if (NoteNames.isTaken(check.name, otherNames)) TitleError.TAKEN else null
         }
     }
@@ -277,6 +280,7 @@ class EditorViewModel(
                     knownRevisions += result.entry.revision
                     updateFlags { it.copy(saving = false, finished = true) }
                 }
+
                 is SaveResult.Stale -> {
                     val deleted = result.current == null
                     externallyDeleted = deleted
@@ -287,6 +291,7 @@ class EditorViewModel(
                         )
                     }
                 }
+
                 is SaveResult.InvalidName -> {
                     val mapped = when (result.error) {
                         NameError.EMPTY -> TitleError.EMPTY
@@ -296,6 +301,7 @@ class EditorViewModel(
                     }
                     updateFlags { it.copy(saving = false, titleError = mapped) }
                 }
+
                 SaveResult.NameTaken -> updateFlags { it.copy(saving = false, titleError = TitleError.TAKEN) }
                 is SaveResult.Failed -> updateFlags { it.copy(saving = false, saveFailed = true) }
             }
@@ -321,6 +327,7 @@ class EditorViewModel(
                         updateFlags { it.copy(banner = null) }
                     }
                 }
+
                 OpenResult.Missing, OpenResult.NotText, is OpenResult.Failed -> {
                     externallyDeleted = true
                     updateFlags { it.copy(banner = EditorBanner.DELETED_ON_DISK) }

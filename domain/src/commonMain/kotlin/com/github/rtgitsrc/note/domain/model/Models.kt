@@ -1,7 +1,5 @@
 package com.github.rtgitsrc.note.domain.model
 
-import kotlin.jvm.JvmInline
-
 @JvmInline
 value class NoteId(val value: String)
 

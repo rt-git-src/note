@@ -8,12 +8,10 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -22,7 +20,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.github.rtgitsrc.glass.surface.GlassBackdrop
-import com.github.rtgitsrc.glass.theme.LocalGlassColors
 import com.github.rtgitsrc.note.domain.settings.SettingsStore
 import com.github.rtgitsrc.note.domain.settings.ThemeColour
 import com.github.rtgitsrc.note.ui.editor.EditorScreen
@@ -75,10 +72,12 @@ private fun NoteNavHost(initial: RootState, current: RootState) {
                 if (destination?.hasRoute<FolderSetupRoute>() != true) {
                     navController.navigate(FolderSetupRoute) { popUpTo(0) }
                 }
+
             RootState.Ready ->
                 if (destination?.hasRoute<FolderSetupRoute>() == true) {
                     navController.navigate(ListRoute) { popUpTo(0) }
                 }
+
             RootState.Loading -> Unit
         }
     }

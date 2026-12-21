@@ -24,6 +24,7 @@ data class NoteSnapshot(
 sealed interface OpenResult {
     data class Opened(val entry: NoteEntry, val text: NoteText) : OpenResult
     data object Missing : OpenResult
+
     /** Binary, invalid UTF-8 or larger than 2 MiB. */
     data object NotText : OpenResult
     data class Failed(val message: String) : OpenResult
@@ -31,6 +32,7 @@ sealed interface OpenResult {
 
 sealed interface SaveResult {
     data class Saved(val entry: NoteEntry, val text: NoteText) : SaveResult
+
     /** The file changed (or vanished: [current] == null) since the editor loaded it. */
     data class Stale(val current: NoteEntry?) : SaveResult
     data class InvalidName(val error: NameError) : SaveResult

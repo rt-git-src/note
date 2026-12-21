@@ -1,12 +1,10 @@
 package com.github.rtgitsrc.note.domain
 
 import com.github.rtgitsrc.note.domain.events.RefreshBus
-import com.github.rtgitsrc.note.domain.folder.CreateResult
 import com.github.rtgitsrc.note.domain.folder.DeleteResult
 import com.github.rtgitsrc.note.domain.folder.FolderListing
 import com.github.rtgitsrc.note.domain.model.LineEnding
 import com.github.rtgitsrc.note.domain.model.NoteId
-import com.github.rtgitsrc.note.domain.model.NoteRevision
 import com.github.rtgitsrc.note.domain.model.NoteText
 import com.github.rtgitsrc.note.domain.names.NameError
 import com.github.rtgitsrc.note.domain.repository.FolderNoteRepository

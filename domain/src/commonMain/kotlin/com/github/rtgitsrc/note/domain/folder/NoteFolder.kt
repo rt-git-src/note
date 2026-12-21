@@ -46,14 +46,18 @@ interface NoteFolder {
     /** Phase 1: direct child **files** only (no directories, no virtual documents), one provider query. */
     suspend fun list(): FolderListing
     suspend fun stat(id: NoteId): NoteEntry?
+
     /** Reads at most [maxBytes]; larger files give [ReadResult.TooLarge]. */
     suspend fun read(id: NoteId, maxBytes: Long): ReadResult
+
     /** Fails with [CreateResult.NameTaken] when a file with this name exists (ignoring case). Never silently renames. */
     suspend fun create(name: String, bytes: ByteArray): CreateResult
+
     /** Replaces the whole content (truncate + write). */
     suspend fun write(id: NoteId, bytes: ByteArray): WriteResult
     suspend fun rename(id: NoteId, newName: String): RenameResult
     suspend fun delete(id: NoteId): DeleteResult
+
     /** Cold flow; collecting registers the provider's change observer. Emits Unit on any reported change. */
     fun changes(): Flow<Unit>
 }

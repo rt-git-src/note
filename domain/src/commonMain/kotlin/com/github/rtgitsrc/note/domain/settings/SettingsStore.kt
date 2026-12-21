@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.Flow
 
 interface SettingsStore {
     val themeColour: Flow<ThemeColour>
+
     /** Opaque folder handle, null until the user picked a folder. */
     val notesFolder: Flow<String?>
     val listPreferences: Flow<ListPreferences>

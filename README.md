@@ -23,15 +23,15 @@ version-less catalog entry `glass = { module = "com.github.rtgitsrc:glass" }`.
 
 ## Build and test
 
-| Purpose | Command |
-|---|---|
-| Domain + data unit tests | `./gradlew :domain:jvmTest :data:jvmTest` |
-| ViewModel / UI-logic tests | `./gradlew :ui:testAndroidHostTest` |
-| Everything JVM-side | `./gradlew :domain:jvmTest :data:jvmTest :ui:testAndroidHostTest` |
-| Debug APK | `./gradlew :androidApp:assembleDebug` |
-| Lint | `./gradlew :androidApp:lintDebug` |
-| Instrumented test (device/emulator) | `./gradlew :androidApp:connectedDebugAndroidTest` |
-| Glass (in `../glass`) | `./gradlew :glass:allTests :sample:assembleDebug` |
+| Purpose                             | Command                                                           |
+|-------------------------------------|-------------------------------------------------------------------|
+| Domain + data unit tests            | `./gradlew :domain:jvmTest :data:jvmTest`                         |
+| ViewModel / UI-logic tests          | `./gradlew :ui:testAndroidHostTest`                               |
+| Everything JVM-side                 | `./gradlew :domain:jvmTest :data:jvmTest :ui:testAndroidHostTest` |
+| Debug APK                           | `./gradlew :androidApp:assembleDebug`                             |
+| Lint                                | `./gradlew :androidApp:lintDebug`                                 |
+| Instrumented test (device/emulator) | `./gradlew :androidApp:connectedDebugAndroidTest`                 |
+| Glass (in `../glass`)               | `./gradlew :glass:allTests :sample:assembleDebug`                 |
 
 ## Fixed decisions
 
@@ -76,8 +76,8 @@ version-less catalog entry `glass = { module = "com.github.rtgitsrc:glass" }`.
   the required `StateFlow<EditorUiState>`. `Snapshot.sendApplyNotifications()`
   is called after snapshot-state writes so `snapshotFlow` emits promptly (also
   in JVM host tests without a composition).
-* **Editor title errors from a failed save:** `repository.save` rejections
-  (`InvalidName`, `NameTaken`) set `TitleError`; that error is stored alongside
+* **Editor title errors from a failed save:** `repository.save` rejections (`InvalidName`, `NameTaken`) set `TitleError`; that error is stored
+  alongside
   the other flags (`f.titleError ?: computeTitleError(currentTitle)`) and
   cleared when the title is edited.
 * **UI host-test dispatcher setup:** ViewModel tests set

@@ -45,6 +45,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
+import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 class FolderNoteRepository(
@@ -96,11 +97,11 @@ class FolderNoteRepository(
     private fun scanFlow(folder: NoteFolder): Flow<NoteSnapshot> {
         val triggers = merge(
             flowOf(Unit),
-            folder.changes().debounce(observerDebounceMillis),
+            folder.changes().debounce(observerDebounceMillis.milliseconds),
             refreshBus.events,
             flow {
                 while (true) {
-                    delay(pollIntervalMillis)
+                    delay(pollIntervalMillis.milliseconds)
                     emit(Unit)
                 }
             },
@@ -114,13 +115,13 @@ class FolderNoteRepository(
     }
 
     private suspend fun FlowCollector<NoteSnapshot>.scanOnce(folder: NoteFolder) {
-        val listing = folder.list()
-        val entries: List<NoteEntry> = when (listing) {
+        val entries: List<NoteEntry> = when (val listing = folder.list()) {
             is FolderListing.Ok -> listing.entries
             FolderListing.AccessLost -> {
                 publish(NoteSnapshot(status = FolderStatus.ACCESS_LOST))
                 return
             }
+
             is FolderListing.Failed -> {
                 publish(previous.copy(status = FolderStatus.ERROR, errorMessage = listing.message, indexing = null))
                 return
@@ -167,6 +168,7 @@ class FolderNoteRepository(
                 is TextCodec.DecodeResult.Text -> Cached(entry.revision, decoded.value, Previews.of(decoded.value.text))
                 TextCodec.DecodeResult.NotText -> Cached(entry.revision, null, "")
             }
+
             ReadResult.TooLarge -> Cached(entry.revision, null, "")
             ReadResult.Missing -> null
             is ReadResult.Failed -> null
@@ -193,6 +195,7 @@ class FolderNoteRepository(
                 is TextCodec.DecodeResult.Text -> OpenResult.Opened(result.entry, decoded.value)
                 TextCodec.DecodeResult.NotText -> OpenResult.NotText
             }
+
             ReadResult.TooLarge -> OpenResult.NotText
             ReadResult.Missing -> OpenResult.Missing
             is ReadResult.Failed -> OpenResult.Failed(result.message)
@@ -226,24 +229,24 @@ class FolderNoteRepository(
                     refreshBus.ping()
                     SaveResult.Saved(created.entry, text)
                 }
+
                 CreateResult.NameTaken -> SaveResult.NameTaken
                 is CreateResult.Failed -> SaveResult.Failed(created.message)
             }
         }
-        val existingId = id ?: return SaveResult.Failed("No notes folder")
         if (current == null) return SaveResult.Stale(null)
         if (!overwrite && expected != null && current.revision != expected) return SaveResult.Stale(current)
         val renaming = name != current.name
-        if (renaming && NoteNames.isTaken(name, listing.entries.filter { it.id != existingId }.map { it.name })) {
+        if (renaming && NoteNames.isTaken(name, listing.entries.filter { it.id != id }.map { it.name })) {
             return SaveResult.NameTaken
         }
-        var finalEntry: NoteEntry = when (val written = folder.write(existingId, bytes)) {
+        var finalEntry: NoteEntry = when (val written = folder.write(id, bytes)) {
             is WriteResult.Written -> written.entry
             WriteResult.Missing -> return SaveResult.Stale(null)
             is WriteResult.Failed -> return SaveResult.Failed(written.message)
         }
         if (renaming) {
-            finalEntry = when (val renamed = folder.rename(existingId, name)) {
+            finalEntry = when (val renamed = folder.rename(id, name)) {
                 is RenameResult.Renamed -> renamed.entry
                 RenameResult.NameTaken -> return SaveResult.NameTaken
                 RenameResult.Missing -> return SaveResult.Stale(null)

@@ -19,6 +19,7 @@ object NoteNames {
             name.length > MAX_LENGTH -> NameCheck.Invalid(NameError.TOO_LONG)
             name.any { it in FORBIDDEN || it.code < 0x20 || it.code == 0x7F } ->
                 NameCheck.Invalid(NameError.FORBIDDEN_CHARACTER)
+
             name == "." || name == ".." -> NameCheck.Invalid(NameError.RESERVED)
             else -> NameCheck.Ok(name)
         }

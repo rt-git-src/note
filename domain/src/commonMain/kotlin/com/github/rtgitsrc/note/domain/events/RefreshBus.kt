@@ -7,5 +7,7 @@ import kotlinx.coroutines.flow.SharedFlow
 class RefreshBus {
     private val _events = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val events: SharedFlow<Unit> = _events
-    fun ping() { _events.tryEmit(Unit) }
+    fun ping() {
+        _events.tryEmit(Unit)
+    }
 }

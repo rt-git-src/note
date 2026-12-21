@@ -13,8 +13,10 @@ object TextCodec {
     }
 
     fun decode(bytes: ByteArray): DecodeResult {
-        val hasBom = bytes.size >= 3 &&
-            bytes[0] == 0xEF.toByte() && bytes[1] == 0xBB.toByte() && bytes[2] == 0xBF.toByte()
+        val hasBom = bytes.size >= 3
+                && bytes[0] == 0xEF.toByte()
+                && bytes[1] == 0xBB.toByte()
+                && bytes[2] == 0xBF.toByte()
         val start = if (hasBom) 3 else 0
         val sniffEnd = minOf(bytes.size, start + SNIFF_BYTES)
         for (i in start until sniffEnd) {
@@ -22,7 +24,7 @@ object TextCodec {
         }
         val raw = try {
             bytes.decodeToString(start, bytes.size, throwOnInvalidSequence = true)
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             return DecodeResult.NotText
         }
         val ending = when {

@@ -24,7 +24,15 @@ class TestDocumentsProvider : DocumentsProvider() {
     )
 
     override fun queryRoots(projection: Array<out String>?): Cursor =
-        MatrixCursor(projection ?: arrayOf(Root.COLUMN_ROOT_ID, Root.COLUMN_DOCUMENT_ID, Root.COLUMN_TITLE, Root.COLUMN_FLAGS, Root.COLUMN_ICON)).apply {
+        MatrixCursor(
+            projection ?: arrayOf(
+                Root.COLUMN_ROOT_ID,
+                Root.COLUMN_DOCUMENT_ID,
+                Root.COLUMN_TITLE,
+                Root.COLUMN_FLAGS,
+                Root.COLUMN_ICON
+            )
+        ).apply {
             newRow().add(Root.COLUMN_ROOT_ID, "root").add(Root.COLUMN_DOCUMENT_ID, "root")
                 .add(Root.COLUMN_TITLE, "Test").add(Root.COLUMN_FLAGS, Root.FLAG_SUPPORTS_CREATE)
                 .add(Root.COLUMN_ICON, android.R.drawable.ic_menu_agenda)
@@ -69,7 +77,9 @@ class TestDocumentsProvider : DocumentsProvider() {
         return displayName
     }
 
-    override fun deleteDocument(documentId: String) { file(documentId).delete(); notifyChildren() }
+    override fun deleteDocument(documentId: String) {
+        file(documentId).delete(); notifyChildren()
+    }
 
     override fun renameDocument(documentId: String, displayName: String): String? {
         val target = File(root, displayName)
@@ -81,5 +91,7 @@ class TestDocumentsProvider : DocumentsProvider() {
     override fun isChildDocument(parentDocumentId: String, documentId: String): Boolean =
         parentDocumentId == "root" || documentId.startsWith("$parentDocumentId/")
 
-    companion object { const val AUTHORITY = "com.github.rtgitsrc.note.test.documents" }
+    companion object {
+        const val AUTHORITY = "com.github.rtgitsrc.note.test.documents"
+    }
 }
