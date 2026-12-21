@@ -49,9 +49,9 @@ class SafNoteFolder(
             }
         } catch (e: CancellationException) {
             throw e
-        } catch (e: SecurityException) {
+        } catch (_: SecurityException) {
             FolderListing.AccessLost
-        } catch (e: IllegalArgumentException) {
+        } catch (_: IllegalArgumentException) {
             FolderListing.AccessLost
         } catch (e: Exception) {
             FolderListing.Failed(e.message ?: "Could not list the folder")
@@ -65,7 +65,7 @@ class SafNoteFolder(
             }
         } catch (e: CancellationException) {
             throw e
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             null
         }
     }
@@ -90,7 +90,7 @@ class SafNoteFolder(
             ReadResult.Bytes(out.toByteArray(), entry)
         } catch (e: CancellationException) {
             throw e
-        } catch (e: FileNotFoundException) {
+        } catch (_: FileNotFoundException) {
             ReadResult.Missing
         } catch (e: Exception) {
             ReadResult.Failed(e.message ?: "Could not read the file")
@@ -133,7 +133,7 @@ class SafNoteFolder(
             WriteResult.Written(entry)
         } catch (e: CancellationException) {
             throw e
-        } catch (e: FileNotFoundException) {
+        } catch (_: FileNotFoundException) {
             WriteResult.Missing
         } catch (e: Exception) {
             WriteResult.Failed(e.message ?: "Could not write the file")
@@ -155,7 +155,7 @@ class SafNoteFolder(
             RenameResult.Renamed(entry)
         } catch (e: CancellationException) {
             throw e
-        } catch (e: FileNotFoundException) {
+        } catch (_: FileNotFoundException) {
             RenameResult.Missing
         } catch (e: Exception) {
             RenameResult.Failed(e.message ?: "Could not rename the file")
@@ -173,7 +173,7 @@ class SafNoteFolder(
             }
         } catch (e: CancellationException) {
             throw e
-        } catch (e: FileNotFoundException) {
+        } catch (_: FileNotFoundException) {
             DeleteResult.Missing
         } catch (e: Exception) {
             DeleteResult.Failed(e.message ?: "Could not delete the file")

@@ -12,7 +12,7 @@ object TextSearch {
         while (from <= text.length - query.length) {
             val i = text.indexOf(query, from, ignoreCase = true)
             if (i < 0) break
-            result += i..(i + query.length - 1)
+            result += i..<i + query.length
             from = i + query.length
         }
         return result

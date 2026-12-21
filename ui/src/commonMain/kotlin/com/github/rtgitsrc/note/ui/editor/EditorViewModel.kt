@@ -2,6 +2,7 @@ package com.github.rtgitsrc.note.ui.editor
 
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -85,7 +86,7 @@ class EditorViewModel(
         private set
     var findQuery: String by mutableStateOf("")
         private set
-    var findIndex: Int by mutableStateOf(-1)
+    var findIndex: Int by mutableIntStateOf(-1)
         private set
 
     private var currentId: NoteId? = null
@@ -109,7 +110,7 @@ class EditorViewModel(
     val state: StateFlow<EditorUiState> = combine(
         snapshotFlow { title to body.text },
         flags,
-    ) { (currentTitle, currentBody), f ->
+    ) { [currentTitle, currentBody], f ->
         val dirty = currentTitle != baselineName || currentBody != baselineText.text
         val titleError = f.titleError ?: computeTitleError(currentTitle)
         EditorUiState(

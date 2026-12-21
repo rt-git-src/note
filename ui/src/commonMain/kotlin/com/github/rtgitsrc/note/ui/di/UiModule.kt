@@ -13,6 +13,6 @@ val uiModule: Module = module {
     viewModel { RootViewModel(settings = get(), repository = get()) }
     viewModel { FolderSetupViewModel(settings = get()) }
     viewModel { ListViewModel(repository = get(), settings = get(), clock = get()) }
-    viewModel { (id: String) -> EditorViewModel(noteId = id, repository = get()) }
+    viewModel { [id: String] -> EditorViewModel(noteId = id, repository = get()) }
     viewModel { SettingsViewModel(settings = get(), appInfo = get()) }
 }

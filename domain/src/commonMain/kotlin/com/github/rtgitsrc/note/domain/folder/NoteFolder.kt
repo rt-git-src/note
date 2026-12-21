@@ -11,7 +11,23 @@ sealed interface FolderListing {
 }
 
 sealed interface ReadResult {
-    data class Bytes(val data: ByteArray, val entry: NoteEntry) : ReadResult
+    data class Bytes(val data: ByteArray, val entry: NoteEntry) : ReadResult {
+        override fun equals(other: Any?): Boolean {
+            if (this === other) return true
+            if (javaClass != other?.javaClass) return false
+            other as Bytes
+            if (!data.contentEquals(other.data)) return false
+            if (entry != other.entry) return false
+            return true
+        }
+
+        override fun hashCode(): Int {
+            var result = data.contentHashCode()
+            result = 31 * result + entry.hashCode()
+            return result
+        }
+    }
+
     data object TooLarge : ReadResult
     data object Missing : ReadResult
     data class Failed(val message: String) : ReadResult

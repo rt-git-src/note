@@ -49,7 +49,7 @@ interface NoteRepository {
     /**
      * [id] == null creates a new note. For an existing note [expected] is the revision the editor loaded.
      * [overwrite] skips the stale check (and re-creates the file if it vanished).
-     * The title is validated with [NoteNames] (D12). Name uniqueness ignores case.
+     * The title is validated with [com.github.rtgitsrc.note.domain.names.NoteNames] (D12). Name uniqueness ignores case.
      */
     suspend fun save(
         id: NoteId?,

@@ -1,7 +1,6 @@
 package com.github.rtgitsrc.note.platform.android
 
 import android.content.Context
-import android.net.Uri
 import com.github.rtgitsrc.note.domain.folder.CreateResult
 import com.github.rtgitsrc.note.domain.folder.DeleteResult
 import com.github.rtgitsrc.note.domain.folder.FolderListing
@@ -14,12 +13,13 @@ import com.github.rtgitsrc.note.domain.model.NoteEntry
 import com.github.rtgitsrc.note.domain.model.NoteId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import androidx.core.net.toUri
 
 class SafNoteFolderFactory(private val context: Context) : NoteFolderFactory {
     override fun open(handle: String): NoteFolder =
         try {
-            SafNoteFolder(context, Uri.parse(handle))
-        } catch (e: IllegalArgumentException) {
+            SafNoteFolder(context, handle.toUri())
+        } catch (_: IllegalArgumentException) {
             AccessLostFolder
         }
 }

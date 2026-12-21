@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 data class ListUiState(
     val status: FolderStatus = FolderStatus.LOADING,
@@ -55,10 +56,10 @@ class ListViewModel(
     private val repository: NoteRepository,
     private val settings: SettingsStore,
     private val clock: NoteClock,
-    private val worker: CoroutineDispatcher = Dispatchers.Default,
+    worker: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
     private val typed = MutableStateFlow("")
-    private val debouncedTyped = typed.debounce(200).onStart { emit("") }.distinctUntilChanged()
+    private val debouncedTyped = typed.debounce(200.milliseconds).onStart { emit("") }.distinctUntilChanged()
     private val deleteFailed = MutableStateFlow(false)
 
     val state: StateFlow<ListUiState> = combine(
