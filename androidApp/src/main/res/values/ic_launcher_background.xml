@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#654792</color>
+    <color name="ic_launcher_background">@color/glass_mint_accent</color>
 </resources>
