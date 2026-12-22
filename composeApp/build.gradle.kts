@@ -8,7 +8,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-val appVersion = libs.versions.appVersion.get()
+val appVersion = libs.versions.app.get()
 val appVersionDir = layout.buildDirectory.dir("generated/appVersion/commonMain/kotlin")
 val generateAppVersion = tasks.register("generateAppVersion") {
     description = ""

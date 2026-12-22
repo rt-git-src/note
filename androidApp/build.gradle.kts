@@ -14,7 +14,7 @@ android {
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 1
-        versionName = libs.versions.appVersion.get()
+        versionName = libs.versions.app.get()
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
