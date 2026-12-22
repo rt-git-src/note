@@ -30,7 +30,7 @@ val appModule: Module = module {
     single<NoteClock> { SystemNoteClock }
     single<AppInfo> {
         object : AppInfo {
-            override val version = "0.1.0"
+            override val version = APP_VERSION
         }
     }
     single { RefreshBus() }
